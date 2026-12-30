@@ -1,0 +1,27 @@
+{
+  "llm_config": {
+    "model_name": "default"
+  },
+  "max_execution_seconds": 90,
+  "tools": [
+    {
+      "name": "e3",
+      "instructions": "Reply with your own name.",
+      "tools": [],
+      "function": {
+        "description": "Budget test",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "request"
+          ],
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "llm_config": {
+    "model_name": "default"
+  },
+  "max_execution_seconds": 90,
+  "tools": [
+    {
+      "name": "evidence",
+      "instructions": "Use osv_specialist. Return its result unchanged.",
+      "tools": [
+        "osv_specialist"
+      ],
+      "function": {
+        "description": "Vulnerability evidence for a PyPI release",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "request"
+          ],
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "osv_specialist",
+      "instructions": "Call the check tool. Report outcome, IDs and source exactly. Never invent a result.",
+      "tools": [
+        "http://localhost:8000/mcp"
+      ],
+      "function": {
+        "description": "Look up OSV",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "request"
+          ],
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

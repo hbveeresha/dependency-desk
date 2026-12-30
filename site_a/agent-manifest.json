@@ -1,0 +1,22 @@
+{
+  "brand": "site_a",
+  "networks": [
+    {
+      "name": "desk",
+      "front_man": "desk",
+      "hocon": "./desk.network.json",
+      "description": "desk"
+    }
+  ],
+  "llm_router": {
+    "base_url": "http://localhost:5500/v1",
+    "byok_router": "http://localhost:5500/v1",
+    "mock": false
+  },
+  "allowed_peers": [
+    "http://localhost:5600"
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}

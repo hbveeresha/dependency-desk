@@ -1,0 +1,29 @@
+{
+  "llm_config": {
+    "model_name": "default"
+  },
+  "max_execution_seconds": 90,
+  "tools": [
+    {
+      "name": "broken",
+      "instructions": "Test.",
+      "tools": [
+        "does_not_exist"
+      ],
+      "function": {
+        "description": "Invalid on purpose",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "request"
+          ],
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

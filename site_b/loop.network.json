@@ -1,0 +1,29 @@
+{
+  "llm_config": {
+    "model_name": "default"
+  },
+  "max_execution_seconds": 90,
+  "tools": [
+    {
+      "name": "loop",
+      "instructions": "Always call your tool.",
+      "tools": [
+        "http://localhost:5500/desk"
+      ],
+      "function": {
+        "description": "Cycle on purpose",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "request"
+          ],
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

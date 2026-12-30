@@ -1,0 +1,47 @@
+{
+  "llm_config": {
+    "model_name": "default"
+  },
+  "max_execution_seconds": 480,
+  "tools": [
+    {
+      "name": "desk",
+      "instructions": "First call the evidence network with the requested package and version. After Evidence returns, you MUST call the reporter tool exactly once using its required request argument. Pass the original package and version, the complete Evidence result, outcome, every advisory ID, and source URL. Calling Reporter is mandatory; do not produce the final answer yourself before Reporter returns. After Reporter returns, relay its report to the user. If Evidence fails or is incomplete, call Reporter with the failure details. Never invent results, omit advisory IDs, count IDs as separate vulnerabilities, or describe the check as a safety guarantee.",
+      "tools": [
+        "PEER_URL",
+        "reporter"
+      ],
+      "required_workflow": {
+        "evidence_tool_ref": "PEER_URL",
+        "reporter_agent": "reporter"
+      },
+      "function": {
+        "description": "Dependency desk"
+      }
+    },
+    {
+      "name": "reporter",
+      "llm_config": {
+        "model_name": "qwen3:4b",
+        "max_completion_tokens": 8192,
+        "timeout_ms": 240000
+      },
+      "instructions": "/no_think\nWrite a short report from the supplied JSON. Use these six headings: Package and version; Vulnerability outcome; Advisory IDs; OSV source URL; Verification completeness; Conclusion. Treat authoritative_mcp_results, outcome, and advisory_ids as the source of truth, not the Evidence summary. Repeat the supplied outcome value exactly under Vulnerability outcome. List every supplied advisory ID exactly once, preserve the source URL and completeness status, and add no unsupported findings. Use the complete evidence_result as source material but do not reproduce it verbatim. Say verification could not be completed when evidence_status or completeness_status is failed, incomplete, or unknown.",
+      "tools": [],
+      "function": {
+        "description": "Write up evidence",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "request"
+          ],
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

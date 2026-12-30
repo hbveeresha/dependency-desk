@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spike: cross-origin OSV check</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:40rem;margin:2rem auto;padding:0 1rem}
+input,button{font:inherit;padding:.3rem .6rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Cross-origin OSV check</h1>
+<p><label>Package <input id="pkg" value="jinja2"></label> <label>Version <input id="ver" value="2.4.1"></label></p>
+<button id="ask">Check package</button>
+<div id="gate" hidden><p id="what"></p><button id="yes">Approve</button> <button id="no">Deny</button></div>
+<pre id="out"></pre>
+<script>
+const MCP = "http://localhost:8000/mcp";
+const $ = id => document.getElementById(id);
+const show = x => $("out").textContent = JSON.stringify(x, null, 2);
+let args;
+
+async function rpc(method, params, id) {
+  const res = await fetch(MCP, {method: "POST", credentials: "omit", redirect: "error",
+    signal: AbortSignal.timeout(30000),
+    headers: {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+              "MCP-Protocol-Version": "2025-06-18"},
+    body: JSON.stringify({jsonrpc: "2.0", method, params, ...(id && {id})})});
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  if (!id) return;
+  const msg = await res.json();
+  if (msg.error || !msg.result || msg.result.isError) throw new Error("MCP error: " + JSON.stringify(msg));
+  return msg.result;
+}
+
+$("ask").onclick = () => {
+  args = {package: $("pkg").value.trim(), version: $("ver").value.trim()};
+  $("what").textContent = `Send ${JSON.stringify(args)} to ${MCP} to check for vulnerabilities?`;
+  $("gate").hidden = false; $("out").textContent = "";
+};
+$("no").onclick = () => { $("gate").hidden = true; show({outcome: "could_not_check", reason: "You denied contact. Nothing was sent."}); };
+$("yes").onclick = async () => {
+  $("gate").hidden = true; $("out").textContent = "Checking…";
+  try {
+    await rpc("initialize", {protocolVersion: "2025-06-18", capabilities: {},
+      clientInfo: {name: "spike", version: "0"}}, 1);
+    await rpc("notifications/initialized", {});
+    const r = await rpc("tools/call", {name: "check_package", arguments: args}, 2);
+    const data = r.structuredContent;
+    const known = ["vulnerabilities_found", "no_vulnerabilities_found", "could_not_check"];
+    if (!known.includes(data?.outcome)) throw new Error("Unrecognised result");
+    show(data);
+  } catch (e) { show({outcome: "could_not_check", reason: String(e)}); }
+};
+</script>
